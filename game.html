@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>페이퍼 로드트립 게임</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #cfcca2; touch-action: none; user-select: none; -webkit-user-select: none; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .paper { background: #f6eedb; color: #3a2412; border-radius: 10px; box-shadow: 0 2px 0 #c9b48f, 0 8px 22px rgba(70, 40, 15, .28);
+           font-family: Georgia, 'Malgun Gothic', serif; }
+  #hud { position: fixed; inset: 12px 12px auto 12px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 12px; }
+  #hud .paper { padding: 8px 14px; font-size: 20px; font-weight: bold; }
+  #hearts { color: #c8452d; letter-spacing: 2px; }
+  #track { flex: 1; max-width: 360px; height: 14px; margin-top: 12px; position: relative; padding: 0 !important; }
+  #track i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #e0a63c; border-radius: 10px; }
+  #track b { position: absolute; top: -9px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: #d9583b; border: 3px solid #f6eedb; box-sizing: border-box; }
+  #panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-1deg); padding: 26px 34px; text-align: center; min-width: 280px; max-width: 86vw; }
+  #panel h1 { margin: 0 0 8px; font-size: 32px; color: #c8452d; }
+  #panel p { margin: 6px 0; font-size: 17px; line-height: 1.5; }
+  #panel button { margin-top: 14px; font: bold 20px Georgia, 'Malgun Gothic', serif; color: #f6eedb; background: #3f7a78; border: 0; border-radius: 8px; padding: 10px 28px; cursor: pointer; box-shadow: 0 3px 0 #2a5654; }
+  #panel button:disabled { background: #a39b8a; box-shadow: none; cursor: wait; }
+  #count { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); font: bold 96px Georgia, serif; color: #f6eedb; text-shadow: 0 4px 0 #c8452d, 0 8px 20px rgba(0,0,0,.3); pointer-events: none; }
+  #toast { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); font: bold 26px Georgia, 'Malgun Gothic', serif; color: #f6eedb; text-shadow: 0 3px 0 #3a2412; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  #mute { position: fixed; right: 12px; bottom: 12px; font-size: 20px; padding: 6px 10px; cursor: pointer; border: 0; }
+  #bottom { position: fixed; left: 12px; right: 64px; bottom: 12px; display: flex; align-items: center; gap: 12px; }
+  #jump { font: bold 18px Georgia, 'Malgun Gothic', serif; padding: 8px 14px; border: 0; cursor: pointer; white-space: nowrap; }
+  #jump.empty { opacity: .55; }
+  #gauge { flex: 1; max-width: 420px; margin: 0 auto; height: 22px; position: relative; padding: 0 !important; overflow: hidden; pointer-events: none; }
+  #gauge i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #3f7a78, #e0a63c, #d9583b); border-radius: 10px; }
+  #gauge span { position: absolute; inset: 0; text-align: center; font: bold 14px/22px Georgia, 'Malgun Gothic', serif; color: #3a2412; }
+  #gauge.full i { animation: glow .25s infinite alternate; }
+  @keyframes glow { to { filter: brightness(1.35); } }
+  #speed { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
+           background: repeating-conic-gradient(from 0deg at 50% 70%, rgba(255,248,230,.55) 0deg 1.2deg, transparent 1.2deg 7deg);
+           -webkit-mask: radial-gradient(ellipse at 50% 70%, transparent 32%, #000 75%); mask: radial-gradient(ellipse at 50% 70%, transparent 32%, #000 75%); }
+  #speed.on { opacity: 1; animation: rush .12s linear infinite; }
+  @keyframes rush { from { transform: scale(1); } to { transform: scale(1.06) rotate(1.5deg); } }
+  #speed { z-index: 10; }
+  #hud, #panel, #count, #toast, #mute, #bottom { z-index: 20; }
+  .hide { display: none !important; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "papercraft/": "./" } }</script>
+</head>
+<body>
+<div id="hud" class="hide">
+  <div class="paper" id="score">🪙 0 · 0점</div>
+  <div class="paper" id="track"><i></i><b></b></div>
+  <div class="paper" id="hearts">♥♥♥</div>
+</div>
+<div id="panel" class="paper">
+  <h1>페이퍼 로드트립</h1>
+  <p>종이 세상을 달려 호숫가 캠프까지!</p>
+  <p>⬅ ➡ 방향키 (또는 A / D)<br>휴대폰은 화면 왼쪽 · 오른쪽을 누르세요</p>
+  <p>돌과 웅덩이는 피하고, 동전은 모으세요</p>
+  <p>⤴ 점프: 스페이스바 (또는 ⬆ / W) · 점프 아이템은 10초마다 나와요 (최대 3개)<br>사고 없이 달리면 아래 게이지가 차고, 가득 차면 2초 동안 무적 부스터!</p>
+  <button id="go" disabled>종이 펼치는 중…</button>
+</div>
+<div id="speed"></div>
+<div id="bottom" class="hide">
+  <button id="jump" class="paper" title="점프 (스페이스바 / ⬆ / W)">⤴ 점프 0/3</button>
+  <div class="paper" id="gauge"><i></i><span>부스터</span></div>
+</div>
+<div id="count" class="hide"></div>
+<div id="toast"></div>
+<button id="mute" class="paper" title="음악 켜기/끄기">♪</button>
+<!-- xikhar/papercraft (MIT) 키트 위에 만든 게임 -->
+<script type="module" src="./game.js"></script>
+</body>
+</html>
