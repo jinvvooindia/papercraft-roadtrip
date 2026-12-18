@@ -66,6 +66,14 @@
 <div id="toast"></div>
 <button id="mute" class="paper" title="음악 켜기/끄기">♪</button>
 <!-- xikhar/papercraft (MIT) 키트 위에 만든 게임 -->
+<script>
+  // 오류가 나면 화면에 이유를 보여준다 (핸드폰에서 원인을 알 수 있게)
+  function showErr(m) { var p = document.getElementById('panel'); if (!p || document.getElementById('errbox')) return;
+    var d = document.createElement('p'); d.id = 'errbox'; d.style.cssText = 'color:#c8452d;font-size:13px;word-break:break-all';
+    d.textContent = '오류: ' + m + ' (이 화면을 캡처해 알려 주세요)'; p.appendChild(d); }
+  addEventListener('error', function (e) { showErr(e.message || (e.target && e.target.src) || '알 수 없음'); }, true);
+  addEventListener('unhandledrejection', function (e) { showErr((e.reason && e.reason.message) || String(e.reason)); });
+</script>
 <script type="module" src="./game.js"></script>
 </body>
 </html>
