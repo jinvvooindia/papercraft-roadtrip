@@ -36,3 +36,7 @@ Chrome과 ffmpeg가 필요합니다. 결과는 `frames/roadtrip.mp4` 에 생깁�
 [xikhar/papercraft](https://github.com/xikhar/papercraft) 키트(MIT 라이선스) 위에 만들었습니다.
 `harness.js`, `lib/`, `examples/`, `tools/` 는 그 키트에서 그대로 가져온 파일이고 저작권 표시는 `LICENSE-papercraft` 에 있습니다.
 장면(`scene.js`)과 게임(`game.js`)은 이 프로젝트에서 새로 만들었습니다.
+
+## 가벼운 모드 (핸드폰)
+- 핸드폰·태블릿에서 열면 자동으로 켜짐: 해상도 1.25배까지, 그림자 지도 1024, 흐림 효과 표본 12개, 다중 표본 끔
+- 주소 끝에 `?lite` 로 강제로 켜고, `?full` 로 끔
