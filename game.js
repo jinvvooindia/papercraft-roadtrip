@@ -440,7 +440,8 @@ addEventListener('keydown', (e) => {
   if (['Shift', 'b', 'B', 'ArrowDown', 's', 'S'].includes(e.key) && !e.repeat) useBoost();
   if (['ArrowLeft', 'a', 'A'].includes(e.key)) input.left = true;
   if (['ArrowRight', 'd', 'D'].includes(e.key)) input.right = true;
-  if ((e.key === ' ' || e.key === 'Enter') && !$('go').disabled && !$('panel').classList.contains('hide')) $('go').click();
+  // preventDefault: a focused #go would also click itself on Enter and start the run twice
+  if ((e.key === ' ' || e.key === 'Enter') && !$('go').disabled && !$('panel').classList.contains('hide')) { e.preventDefault(); $('go').click(); }
 });
 addEventListener('keyup', (e) => { if (['ArrowLeft', 'a', 'A'].includes(e.key)) input.left = false; if (['ArrowRight', 'd', 'D'].includes(e.key)) input.right = false; });
 // touch: each finger steers on its own; lifting one keeps the other's steer (the jump/boost buttons are not steering)
@@ -472,7 +473,7 @@ $('jump').onclick = (e) => { e.stopPropagation(); if (S.mode === 'run') jump(); 
 $('gauge').onclick = (e) => { e.stopPropagation(); useBoost(); };
 const panel = (title, lines, button) => {
   $('panel').innerHTML = `<h1>${title}</h1>${lines.map((l) => `<p>${l}</p>`).join('')}<button id="go">${button}</button>`;
-  $('panel').classList.remove('hide'); $('go').onclick = startRun;
+  $('panel').classList.remove('hide'); $('go').onclick = startRun; $('go').focus();
 };
 
 // the world near the start folds up (on load and after every restart)
@@ -523,6 +524,7 @@ function hit(o) {
     splash.spawn([S.x, 0.3, S.z], { count: 24, speed: [1.2, 2.4] }); toast('첨벙! 느려져요 (하트 -½)');
   }
   H.recordFlap({ size: 0.9, up: false });
+  S.hearts = Math.max(0, S.hearts);                      // a rock on ½ heart would go negative and break the hearts HUD
   if (S.hearts <= 0) end(false);
   hud();
 }
@@ -540,7 +542,7 @@ function end(won) {
     `달린 거리 ${Math.min(Z_START - Z_GOAL, Math.round(Z_START - S.z))} / ${Z_START - Z_GOAL}`,
     '다음 판은 길이 새로 바뀌어요',
   ];
-  setTimeout(() => panel(won ? '캠프 도착! 🏕' : '여행 끝…', lines, '다시 달리기'), won ? 1600 : 900);
+  setTimeout(() => panel(won ? '캠프 도착! 🏕' : '여행 끝…', lines, '다시 하기'), won ? 1600 : 900);
 }
 
 H.onStep((t, dt) => {
