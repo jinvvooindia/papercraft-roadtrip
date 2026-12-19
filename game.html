@@ -27,10 +27,16 @@
   #bottom { position: fixed; left: 12px; right: 64px; bottom: 12px; display: flex; align-items: center; gap: 12px; }
   #jump { font: bold 18px Georgia, 'Malgun Gothic', serif; padding: 8px 14px; border: 0; cursor: pointer; white-space: nowrap; }
   #jump.empty { opacity: .55; }
-  #gauge { flex: 1; max-width: 420px; margin: 0 auto; height: 22px; position: relative; padding: 0 !important; overflow: hidden; pointer-events: none; }
+  #gauge { flex: 1; max-width: 420px; margin: 0 auto; height: 26px; position: relative; padding: 0 !important; overflow: hidden; border: 0; cursor: pointer; }
   #gauge i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #3f7a78, #e0a63c, #d9583b); border-radius: 10px; }
-  #gauge span { position: absolute; inset: 0; text-align: center; font: bold 14px/22px Georgia, 'Malgun Gothic', serif; color: #3a2412; }
+  #gauge span { position: absolute; inset: 0; text-align: center; font: bold 14px/26px Georgia, 'Malgun Gothic', serif; color: #3a2412; }
   #gauge.full i { animation: glow .25s infinite alternate; }
+  #gauge.ready { animation: pulse .5s infinite alternate; }
+  #gauge.ending i { animation: blink .18s infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.05); box-shadow: 0 0 0 3px #e0a63c, 0 8px 22px rgba(217,88,59,.5); } }
+  @keyframes blink { to { opacity: .35; } }
+  #hearts .half { background: linear-gradient(90deg, #c8452d 50%, #d9c7b0 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #best { color: #3f7a78; font-weight: bold; }
   @keyframes glow { to { filter: brightness(1.35); } }
   #speed { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
            background: repeating-conic-gradient(from 0deg at 50% 70%, rgba(255,248,230,.55) 0deg 1.2deg, transparent 1.2deg 7deg);
@@ -41,7 +47,7 @@
   #hud, #panel, #count, #toast, #mute, #bottom { z-index: 20; }
   .hide { display: none !important; }
 </style>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "papercraft/": "./" } }</script>
+<script type="importmap">{ "imports": { "three": "./lib/three.module.js", "papercraft/": "./" } }</script>
 </head>
 <body>
 <div id="hud" class="hide">
@@ -53,14 +59,16 @@
   <h1>웅덩이 피하기</h1>
   <p>종이 세상을 달려 호숫가 캠프까지!</p>
   <p>⬅ ➡ 방향키 (또는 A / D)<br>휴대폰은 화면 왼쪽 · 오른쪽을 누르세요</p>
-  <p>돌과 웅덩이는 피하고, 동전은 모으세요</p>
-  <p>⤴ 점프: 스페이스바 (또는 ⬆ / W) · 점프 아이템은 10초마다 나와요 (최대 3개)<br>사고 없이 달리면 아래 게이지가 차고, 가득 차면 2초 동안 무적 부스터!</p>
+  <p>돌과 웅덩이는 피하고, 동전은 모으세요<br>바위는 하트 -1, 웅덩이는 하트 -½ (차가 느려져요)</p>
+  <p>⤴ 점프: 스페이스바 (또는 ⬆ / W) · 점프 아이템은 10초마다 나와요 (최대 3개)<br>🔥 부스터: 사고 없이 달리면 게이지가 차요. 가득 차면 Shift · B (휴대폰은 게이지 누르기)로 3초 무적!</p>
+  <p>판마다 길이 새로 바뀌어요</p>
+  <p id="best"></p>
   <button id="go" disabled>종이 펼치는 중…</button>
 </div>
 <div id="speed"></div>
 <div id="bottom" class="hide">
   <button id="jump" class="paper" title="점프 (스페이스바 / ⬆ / W)">⤴ 점프 0/3</button>
-  <div class="paper" id="gauge"><i></i><span>부스터</span></div>
+  <button class="paper" id="gauge" title="부스터 쓰기 (Shift / B)"><i></i><span>부스터</span></button>
 </div>
 <div id="count" class="hide"></div>
 <div id="toast"></div>
